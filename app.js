@@ -189,17 +189,32 @@ const color = line => {
 };
 
 // ---------- sidebar ----------
+const inPath = page => ['', 'steps', 'basics', 'session', 'scenarios'].includes(page);
+const trackTabs = now => `<div class="tracks" role="group" aria-label="Section">${[['', 'Start'], ['coding', 'Coding'], ['agents', 'AI agents']].map(([p, t]) => `<a href="#${p}"${p === now ? ' aria-current="true"' : ''}>${t}</a>`).join('')}</div>`;
+/** The start section lists every step of the path, with a mark for done. */
+function drawPathSide(scrolled) {
+  const here = location.hash.slice(1), item = s => `<a href="#${s.hash}"${s.hash === here ? ' aria-current="page"' : ''}>${esc(stepName(s))}<b class="mark">${stepDone(s.key) ? '✓' : ''}</b></a>`;
+  $('#side').innerHTML = `<a class="brand" href="#"><i></i><i></i> <span>Interview path</span></a>
+    ${trackTabs('')}
+    <nav class="pathnav" aria-label="Pages"><a href="#"${here && here !== 'scenarios' ? '' : ' aria-current="page"'}>Your next step</a>${item(PATH[0])}${PATH_BLOCKS.map((title, b) => `<h2>${esc(title)}</h2>${PATH.filter(s => s.block === b).map(item).join('')}`).join('')}</nav>
+    <select aria-label="Go to page"><option value="">Your next step</option>${PATH.map(s => `<option value="${s.hash}">${stepDone(s.key) ? '✓ ' : ''}${esc(stepName(s))}</option>`).join('')}</select>
+    <button class="soundbtn" aria-pressed="${store.sound}">Sound: ${store.sound ? 'on' : 'off'}</button>`;
+  wireSide(scrolled, here === 'scenarios' ? '' : here);
+}
 function drawSide() {
   const [page] = route(), scrolled = $('#side nav')?.parentNode.scrollTop || 0, cur = id => (page === id ? ' aria-current="page"' : ''), agents = inAgents(page);
   const lessons = list => list.map(a => `<a href="#${a.id}"${cur(a.id)}>${a.track ? a.name : LESSONS[a.id].name}${pips(a.id)}</a>`).join('');
-  const extra = agents ? [['agents', 'Start here'], ['scenarios', 'When it breaks'], ['pick', 'What does it need?']] : [['', 'Start here'], ['patterns', 'Name the pattern'], ['code', 'Write your own code'], ['list', 'Question list']];
+  if (inPath(page)) return drawPathSide(scrolled);
+  const extra = agents ? [['agents', 'All lessons'], ['pick', 'What does it need?']] : [['coding', 'All patterns'], ['patterns', 'Name the pattern'], ['code', 'Write your own code'], ['list', 'Question list']];
   const groups = agents ? AGENT_PARTS.map(([title], i) => [title, AGENTS.filter(a => a.part === i)]) : [[`First ${CORE}`, ALGOS.slice(0, CORE)], [`Then these ${ALGOS.length - CORE}`, ALGOS.slice(CORE)]];
-  const tracks = [['', 'Coding'], ['agents', 'AI agents']];
-  $('#side').innerHTML = `<a class="brand" href="#${agents ? 'agents' : ''}"><i></i><i></i> <span>${agents ? 'AI Agents' : 'DSA Visualizer'}</span></a>
-    <div class="tracks" role="group" aria-label="Topic">${tracks.map(([p, t]) => `<a href="#${p}"${(p === 'agents') === agents ? ' aria-current="true"' : ''}>${t}</a>`).join('')}</div>
+  $('#side').innerHTML = `<a class="brand" href="#"><i></i><i></i> <span>${agents ? 'AI Agents' : 'DSA Visualizer'}</span></a>
+    ${trackTabs(agents ? 'agents' : 'coding')}
     <nav aria-label="Pages">${extra.map(([p, t]) => `<a href="#${p}"${cur(p)}>${t}</a>`).join('')}${groups.map(([title, list]) => `<h2>${title}</h2>${lessons(list)}`).join('')}</nav>
     <select aria-label="Go to page">${extra.map(([p, t]) => `<option value="${p}">${t}</option>`).join('')}${(agents ? AGENTS : ALGOS).map((a, i) => `<option value="${a.id}">${i + 1}. ${a.track ? '' : `${LESSONS[a.id].name}: `}${a.title}</option>`).join('')}</select>
     <button class="soundbtn" aria-pressed="${store.sound}">Sound: ${store.sound ? 'on' : 'off'}</button>`;
+  wireSide(scrolled, page);
+}
+function wireSide(scrolled, page) {
   $('#side').scrollTop = scrolled;
   $('#side select').value = page;
   $('#side select').onchange = e => { location.hash = e.target.value; };
@@ -211,6 +226,7 @@ function homePage() {
   const due = ALGOS.filter(a => isDue(a.id)), next = ALGOS.find(a => nextStage(a.id));
   const stage = next && nextStage(next.id), finished = ALGOS.filter(a => !nextStage(a.id)).length;
   $('#main').innerHTML = `
+    <p class="sidenote">🧭 This section is for <b>coding rounds</b>. You don't need it for the path. <a href="#">Go to your next step</a></p>
     <h1>Most interview questions are a few patterns in disguise</h1>
     <p class="lead">You don't need to memorise hundreds of answers. Learn the first ${CORE} patterns one at a time, in this order. Then add the other ${ALGOS.length - CORE}. Together they touch every topic in Blind 75 and NeetCode 150.</p>
     <div class="board" style="margin-top:22px">
@@ -264,6 +280,7 @@ function lessonPage(a, stage) {
   const L = LESSONS[a.id], [num, slug] = a.lc;
   $('#main').innerHTML = `
     <div class="titleline"><h1>${a.title}</h1><span>${L.name} · ${a.level} · LeetCode ${num}</span></div>
+    ${learnFirst(a)}
     <div class="intro">
       <div><h2>❓ The question</h2><p>${md(L.ask)}</p><p class="ex">${esc(L.ex[0])} <span>gives</span> <b>${esc(L.ex[1])}</b> <span>(${esc(L.ex[2])})</span></p></div>
       <div><h2>🧒 The idea in plain words</h2><p>${md(a.plain)}</p></div>
@@ -638,7 +655,10 @@ function trainerPage({ title, lead, questions, items, name, score: scored, head 
 function route() {
   const [page, stage] = location.hash.slice(1).split('/');
   if (page === 'code') return ['code', byId(stage) ? stage : ''];
-  if (page === 'scenarios') return ['scenarios', scenarioById(stage) ? stage : ''];
+  if (page === 'scenarios') return scenarioById(stage) ? [page, stage] : ['', ''];       // the old address of the list
+  if (page === 'basics') return BASICS[stage] ? [page, stage] : ['', ''];
+  if (page === 'session') return PATH.some(s => s.hash === `session/${stage}`) ? [page, stage] : ['', ''];
+  if (page === 'steps' || page === 'coding') return [page, ''];
   return ['patterns', 'list', 'agents', 'pick'].includes(page) || byId(page) ? [page, STAGES.some(s => s[0] === stage) ? stage : 'watch'] : ['', ''];
 }
 function go() {
@@ -647,11 +667,11 @@ function go() {
   const [page, stage] = route();
   drawSide();
   if (byId(page)) $('#side a[aria-current]')?.scrollIntoView({ block: 'nearest' });
-  if (page === 'patterns') trainerPage(PATTERN_DECK()); else if (page === 'pick') trainerPage(AGENT_DECK()); else if (page === 'agents') agentsHome(); else if (page === 'scenarios') { if (stage) scenarioPage(scenarioById(stage)); else scenariosHome(); } else if (byId(page)?.track) agentPage(byId(page), stage); else if (page === 'list') listPage(); else if (page === 'code') codePage(byId(stage)); else if (page) lessonPage(byId(page), stage); else homePage();
-  document.title = { patterns: 'Name the pattern', list: 'Question list', code: 'Write your own code', agents: 'AI Agents', pick: 'What does it need?', scenarios: scenarioById(stage)?.title || 'When it breaks' }[page] || (page ? `${byId(page).title} | ${byId(page).track ? 'AI Agents' : 'DSA Visualizer'}` : 'DSA Visualizer');
+  if (page === 'patterns') trainerPage(PATTERN_DECK()); else if (page === 'pick') trainerPage(AGENT_DECK()); else if (page === 'agents') agentsHome(); else if (page === 'scenarios') scenarioPage(scenarioById(stage)); else if (page === 'basics') basicsPage(stage); else if (page === 'steps') stepsPage(); else if (page === 'session') sessionPage(PATH.find(s => s.hash === `session/${stage}`)); else if (page === 'coding') homePage(); else if (byId(page)?.track) agentPage(byId(page), stage); else if (page === 'list') listPage(); else if (page === 'code') codePage(byId(stage)); else if (page) lessonPage(byId(page), stage); else pathPage();
+  document.title = { patterns: 'Name the pattern', list: 'Question list', code: 'Write your own code', agents: 'AI Agents', pick: 'What does it need?', coding: 'DSA Visualizer', steps: 'The 5 steps', scenarios: scenarioById(stage)?.title, basics: BASICS[stage]?.title, session: PATH.find(s => s.hash === `session/${stage}`)?.title }[page] || (page ? `${byId(page).title} | ${byId(page).track ? 'AI Agents' : 'DSA Visualizer'}` : 'Interview path');
 }
 let lastPage;
-const pageKey = () => { const [p, s] = route(); return p === 'scenarios' ? `${p}/${s}` : p; };   // every scenario is a page of its own
+const pageKey = () => { const [p, s] = route(); return inPath(p) ? `${p}/${s}` : p; };   // every step of the path is a page of its own
 window.onhashchange = () => { go(); const p = pageKey(); if (p !== lastPage) scrollTo(0, 0); lastPage = p; };
 lastPage = pageKey();
 go();

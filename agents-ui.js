@@ -1,5 +1,5 @@
 /* The pages of the AI agents section. The step player, the Build puzzle and the trainer come from app.js. */
-const inAgents = page => page === 'agents' || page === 'pick' || page === 'scenarios' || !!byId(page)?.track;
+const inAgents = page => page === 'agents' || page === 'pick' || !!byId(page)?.track;
 
 // ---------- two extra pictures for the board ----------
 /** Boxes joined by arrows. Everything is measured in units of 1/600 of the board's width, so it shrinks as one piece. */
@@ -44,6 +44,7 @@ function agentPage(a, stage) {
   const [calls, callsText, extra, extraText] = a.cost;
   $('#main').innerHTML = `
     <div class="titleline"><h1>${a.title}</h1><span>${a.name} · lesson ${a.n} of ${AGENTS.length}</span></div>
+    ${learnFirst(a)}
     <div class="intro">
       <div><h2>❓ The problem</h2><p>${md(a.need)}</p></div>
       <div><h2>🧒 The idea in plain words</h2><p>${md(a.plain)}</p></div>
@@ -99,6 +100,7 @@ const LADDER = [
 function agentsHome() {
   const due = AGENTS.filter(a => isDue(a.id)), next = AGENTS.find(a => nextStage(a.id)), stage = next && nextStage(next.id), finished = AGENTS.filter(a => !nextStage(a.id)).length;
   $('#main').innerHTML = `
+    <p class="sidenote">🧭 This section is for <b>building with LangChain and LangGraph</b>, when you have more time. You don't need it for the path. <a href="#">Go to your next step</a></p>
     <h1>An AI app is a normal back end with a model inside</h1>
     <p class="lead">${AGENTS.length} lessons, from one model call to a tested agent behind an API. Each lesson starts with a problem, and shows the smallest thing that solves it. The code is real LangChain and LangGraph.</p>
     <div class="board" style="margin-top:22px">
@@ -107,7 +109,7 @@ function agentsHome() {
     </div>
     <div class="notes">
       ${due.length ? `<section class="wide2"><h2>🔁 Build these again today</h2><p>You built them a few days ago. Doing it again now is what makes it stick.</p><div class="opts">${due.map(a => `<a class="key" href="#${a.id}/build">${a.name}</a>`).join('')}</div></section>` : ''}
-      <section class="wide2"><h2>🚨 What do you do when it breaks?</h2><p style="max-width:66ch">Interviewers often describe a problem and watch how you think: a traffic spike, a wrong answer, a bill that is 8 times higher. These pages show the logs and the solution, step by step.</p><div class="opts"><a class="key main" href="#scenarios">Open the scenarios</a></div></section>
+      <section class="wide2"><h2>🚨 What do you do when it breaks?</h2><p style="max-width:66ch">Interviewers often describe a problem and watch how you think: a traffic spike, a wrong answer, a bill that is 8 times higher. These pages show the logs and the solution, step by step.</p><div class="opts"><a class="key main" href="#">See all of them on the start page</a></div></section>
       <section class="wide2"><h2>🪜 Which one does my problem need?</h2><p style="max-width:66ch">Start at the top and stop at the first row that fits. Every step down costs more, takes longer and is harder to test.</p>
         <div style="overflow-x:auto"><table><thead><tr><th>The problem</th><th>Use</th></tr></thead><tbody>${LADDER.map(([p, u, id]) => `<tr><td>${p}</td><td><a href="#${id}">${md(u)}</a></td></tr>`).join('')}</tbody></table></div><div class="opts"><a class="key" href="#pick">Practise this choice</a></div></section>
       <section class="wide2"><h2>🧩 The parts of an AI app</h2><p style="max-width:66ch">There are more than three. And <strong>system design isn't a part</strong>: it is how you choose and connect all of them, and explain why.</p>

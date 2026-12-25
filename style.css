@@ -325,3 +325,25 @@ details { margin-top: 6px; } summary { cursor: pointer; color: var(--link); font
 .doc blockquote p { margin: 0; } .doc pre { margin: 14px 0 0; } .doc details { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 .doc details > * + * { margin-top: 10px; } .doc details + details { margin-top: 8px; } .doc .tablebox { overflow-x: auto; }
 .lead + .notes { margin-top: 30px; }
+
+/* ---------- start page ---------- */
+.nowcard { margin-top: 22px; } .nowbody { padding: 16px 24px 24px; } .nowbody h2 { font-size: 25px; } .nowbody p { margin: 8px 0 18px; color: var(--on-board-2); } .nowbody .vlabel { margin: 0 0 6px; }
+.waiting { margin: 0; padding: 12px 24px 16px; font-size: 14.5px; color: var(--on-board-2); border-top: 1px solid #ffffff1f; } .waiting a { color: var(--now); }
+.place { margin: 0; background: var(--board-2); } .place button { border: 0; padding: 6px 12px; border-radius: 7px; background: none; color: var(--on-board-2); font: 500 14.5px/1.4 inherit; font-family: inherit; }
+.place button[aria-pressed=true] { background: var(--tile); color: var(--tile-ink); }
+.blockname { margin: 34px 0 10px; } .rows { display: grid; gap: 6px; margin-top: 16px; max-width: 900px; } .blockname + .rows { margin-top: 0; }
+.row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px 10px 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); color: var(--ink); text-decoration: none; }
+.row:hover { border-color: var(--link); } .row i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--page); font: 600 14px/1 var(--mono); }
+.row em { font-style: normal; font-size: 14px; color: var(--muted); text-align: right; } .row small { color: var(--muted); font-size: 13.5px; }
+.row.done i { background: var(--done); color: var(--tile-ink); } .row.done span { color: var(--muted); } .row.done em { color: var(--ok-text); }
+.row.now { border-color: var(--now-edge); box-shadow: 0 0 0 1px var(--now-edge); } .row.now i { background: var(--now); color: var(--tile-ink); } .row.now em { color: var(--ink); font-weight: 600; }
+.row.wait span { color: var(--muted); } .apply { max-width: 900px; margin: 14px 0 0; padding: 14px 16px; border-radius: 11px; background: var(--panel); border: 1px dashed var(--line); }
+.ready { max-width: 78ch; margin: 18px 0; padding: 12px 16px; border-radius: 11px; background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--done-edge); } .ready.no { border-left-color: var(--now-edge); } .ready p { margin: 0; }
+.needs { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; } .ready .needs { margin-top: 9px; } .needs.lesson { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+.need { padding: 3px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--page); color: var(--ink); text-decoration: none; font-size: 14.5px; } .need.ok { color: var(--ok-text); border-color: var(--done-edge); }
+.donewhen { max-width: 78ch; margin-top: 26px; padding: 12px 16px; border-radius: 11px; background: var(--panel); border: 1px solid var(--line); } .stepend { max-width: 78ch; margin-top: 18px; } .stepend .check { border: 0; }
+.quiz { max-width: 900px; padding: 6px 24px 22px; } .qq { padding-top: 18px; } .qq p { margin: 0; } .qq .reason { margin-top: 12px; color: var(--on-board-2); } .qq .key { text-align: left; } .after { max-width: 900px; }
+.sidenote { max-width: 900px; margin: 0 0 20px; padding: 10px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 15px; }
+.pathnav a { white-space: normal !important; line-height: 1.3; } .mark { color: var(--ok-text); margin-left: auto; padding-left: 8px; } .upto { height: 42px; max-width: 100%; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 0 10px; font: inherit; }
+@media (max-width: 560px) { .row { grid-template-columns: 34px minmax(0, 1fr); } .row em { grid-column: 2; text-align: left; margin-top: -4px; } .pathhead { padding: 16px 16px 0; } .nowbody { padding: 14px 16px 20px; } .quiz { padding: 4px 16px 18px; } }
+.doc table { overflow-wrap: break-word; } .tracks a { white-space: nowrap; flex: auto; padding: 5px 4px; font-size: 14px; }
