@@ -336,6 +336,12 @@ details { margin-top: 6px; } summary { cursor: pointer; color: var(--link); font
 .pathnav a { white-space: normal !important; line-height: 1.3; } .mark { color: var(--ok-text); margin-left: auto; padding-left: 8px; } .upto { height: 42px; max-width: 100%; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 0 10px; font: inherit; }
 .tracks a { white-space: nowrap; flex: auto; padding: 5px 4px; font-size: 14px; }
 
+/* favorites */
+.fav { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); color: var(--muted); } .fav:hover { border-color: var(--bad-edge); }
+.fav svg, .favlink svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; } .fav[aria-pressed=true] { color: var(--bad-edge); } .fav[aria-pressed=true] svg, .favlink svg { fill: currentColor; }
+.partrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .favrow { display: flex; gap: 6px; align-items: center; } .favrow .row { flex: 1; min-width: 0; }
+.favlink { max-width: 900px; margin-top: 14px; } .favlink i { color: var(--bad-edge); } .favstart { margin-top: 18px; } .favstart .key { display: inline-block; text-decoration: none; }
+
 /* ---------- a lesson of the path ---------- */
 .readtop { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--muted); } .readtop a { text-decoration: none; font-weight: 500; }
 .readtitle { margin-top: 10px; max-width: 24ch; }

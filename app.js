@@ -189,17 +189,17 @@ const color = line => {
 };
 
 // ---------- sidebar ----------
-const inPath = page => page === '' || page === 'learn';
+const inPath = page => page === '' || page === 'learn' || page === 'favorites';
 const trackTabs = now => `<div class="tracks" role="group" aria-label="Section">${[['', 'Start'], ['coding', 'Coding'], ['agents', 'AI agents']].map(([p, t]) => `<a href="#${p}"${p === now ? ' aria-current="true"' : ''}>${t}</a>`).join('')}</div>`;
 /** The start section lists every lesson of the path, with a mark for done. */
 function drawPathSide(scrolled) {
-  const [, key] = route(), item = s => `<a href="#${partHash(s, stepDone(s.key) ? 0 : placeIn(s))}"${s.key === key ? ' aria-current="page"' : ''}>${esc(stepName(s))}<b class="mark">${stepDone(s.key) ? '✓' : ''}</b></a>`;
+  const [page, at] = route(), fav = page === 'favorites', key = fav ? '' : at, item = s => `<a href="#${partHash(s, stepDone(s.key) ? 0 : placeIn(s))}"${s.key === key ? ' aria-current="page"' : ''}>${esc(stepName(s))}<b class="mark">${stepDone(s.key) ? '✓' : ''}</b></a>`;
   $('#side').innerHTML = `<a class="brand" href="#"><i></i><i></i> <span>Interview path</span></a>
     ${trackTabs('')}
-    <nav class="pathnav" aria-label="Pages"><a href="#"${key ? '' : ' aria-current="page"'}>Start</a>${PHASES.map(([title], p) => `<h2>${esc(title)}</h2>${PATH.filter(s => s.phase === p).map(item).join('')}`).join('')}</nav>
-    <select aria-label="Go to page"><option value="">Start</option>${PATH.map(s => `<option value="learn/${s.key}">${stepDone(s.key) ? '✓ ' : ''}${esc(stepName(s))}</option>`).join('')}</select>
+    <nav class="pathnav" aria-label="Pages"><a href="#"${key || fav ? '' : ' aria-current="page"'}>Start</a><a href="#favorites"${fav ? ' aria-current="page"' : ''}>Favorites<b class="mark">${favorites().length || ''}</b></a>${PHASES.map(([title], p) => `<h2>${esc(title)}</h2>${PATH.filter(s => s.phase === p).map(item).join('')}`).join('')}</nav>
+    <select aria-label="Go to page"><option value="">Start</option><option value="favorites">Favorites (${favorites().length})</option>${PATH.map(s => `<option value="learn/${s.key}">${stepDone(s.key) ? '✓ ' : ''}${esc(stepName(s))}</option>`).join('')}</select>
     <button class="soundbtn" aria-pressed="${store.sound}">Sound: ${store.sound ? 'on' : 'off'}</button>`;
-  wireSide(scrolled, key ? `learn/${key}` : '');
+  wireSide(scrolled, fav ? 'favorites' : key ? `learn/${key}` : '');
 }
 function drawSide() {
   const [page] = route(), scrolled = $('#side nav')?.parentNode.scrollTop || 0, cur = id => (page === id ? ' aria-current="page"' : ''), agents = inAgents(page);
@@ -655,6 +655,10 @@ function trainerPage({ title, lead, questions, items, name, score: scored, head 
 function route() {
   const hash = location.hash.slice(1), [page, stage, part] = hash.split('/');
   if (page === 'learn') { const s = stepByKey(stage); return s ? [page, stage, part ? Math.min(Math.max(1, parseInt(part, 10) || 1), s.parts.length) - 1 : placeIn(s)] : ['', '']; }
+  if (page === 'favorites') {     // one favorite, or the list when that part isn't a favorite
+    const s = stepByKey(stage), i = parseInt(part, 10) - 1;
+    return s?.parts[i] && isFav(s, i) ? [page, stage, i] : [page, ''];
+  }
   if (page === 'code') return ['code', byId(stage) ? stage : ''];
   if (page === 'coding') return [page, ''];
   return ['patterns', 'list', 'agents', 'pick'].includes(page) || byId(page) ? [page, STAGES.some(s => s[0] === stage) ? stage : 'watch'] : ['', ''];
@@ -665,14 +669,14 @@ function go() {
   const old = OLD[location.hash.slice(1)];
   if (old) return location.replace(`#learn/${old}/1`);
   const [page, stage, part] = route();
-  document.body.classList.toggle('reading', page === 'learn');
+  document.body.classList.toggle('reading', page === 'learn' || (page === 'favorites' && !!stage));
   drawSide();
   if (stage) $('#side nav a[aria-current]')?.scrollIntoView({ block: 'nearest' });
-  if (page === 'patterns') trainerPage(PATTERN_DECK()); else if (page === 'pick') trainerPage(AGENT_DECK()); else if (page === 'agents') agentsHome(); else if (page === 'learn') readPage(stepByKey(stage), part); else if (page === 'coding') homePage(); else if (byId(page)?.track) agentPage(byId(page), stage); else if (page === 'list') listPage(); else if (page === 'code') codePage(byId(stage)); else if (page) lessonPage(byId(page), stage); else pathPage();
-  document.title = { patterns: 'Name the pattern', list: 'Question list', code: 'Write your own code', agents: 'AI Agents', pick: 'What does it need?', coding: 'DSA Visualizer', learn: stepByKey(stage)?.title }[page] || (page ? `${byId(page).title} | ${byId(page).track ? 'AI Agents' : 'DSA Visualizer'}` : 'Interview path');
+  if (page === 'patterns') trainerPage(PATTERN_DECK()); else if (page === 'pick') trainerPage(AGENT_DECK()); else if (page === 'agents') agentsHome(); else if (page === 'learn') readPage(stepByKey(stage), part); else if (page === 'favorites') { if (stage) readPage(stepByKey(stage), part, true); else favoritesPage(); } else if (page === 'coding') homePage(); else if (byId(page)?.track) agentPage(byId(page), stage); else if (page === 'list') listPage(); else if (page === 'code') codePage(byId(stage)); else if (page) lessonPage(byId(page), stage); else pathPage();
+  document.title = { patterns: 'Name the pattern', list: 'Question list', code: 'Write your own code', agents: 'AI Agents', pick: 'What does it need?', coding: 'DSA Visualizer', favorites: 'Favorites', learn: stepByKey(stage)?.title }[page] || (page ? `${byId(page).title} | ${byId(page).track ? 'AI Agents' : 'DSA Visualizer'}` : 'Interview path');
 }
 let lastPage;
-const pageKey = () => { const [p, s, i] = route(); return p === 'learn' ? `${p}/${s}/${i}` : p; };   // every part of a lesson is a page of its own
+const pageKey = () => { const [p, s, i] = route(); return p === 'learn' || p === 'favorites' ? `${p}/${s}/${i}` : p; };   // every part of a lesson is a page of its own
 window.onhashchange = () => { go(); const p = pageKey(); if (p !== lastPage) scrollTo(0, 0); lastPage = p; };
 lastPage = pageKey();
 go();

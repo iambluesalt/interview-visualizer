@@ -16,6 +16,31 @@ function nextStep() {
   return [...PATH.slice(from), ...PATH.slice(0, from)].find(s => !stepDone(s.key));
 }
 
+// ---------- favorites: single parts of lessons, kept by name so they survive a part being added before them ----------
+const favId = (s, i) => `${s.key}/${s.parts[i].name}`;
+const isFav = (s, i) => !!store.fav?.[favId(s, i)];
+const favorites = () => PATH.flatMap(s => s.parts.map((_, i) => ({ s, i })).filter(f => isFav(f.s, f.i)));
+const favHash = f => `favorites/${f.s.key}/${f.i + 1}`;
+const HEART = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5 4.3 12.9a5 5 0 0 1 7.1-7.1l.6.7.6-.7a5 5 0 0 1 7.1 7.1z"/></svg>';
+function setFav(s, i, on) {
+  (store.fav ||= {})[favId(s, i)] = on;
+  save(); drawSide();
+}
+function favoritesPage() {
+  const list = favorites(), lessons = [...new Set(list.map(f => f.s))], min = list.reduce((sum, f) => sum + f.s.parts[f.i].min, 0);
+  const row = f => {
+    const part = f.s.parts[f.i];
+    return `<div class="favrow"><a class="row" href="#${favHash(f)}"><i>${part.icon}</i><span>${esc(part.name)}</span><em>${part.min} min</em></a><button class="fav" aria-pressed="true" data-fav="${list.indexOf(f)}" aria-label="Favorite: ${esc(part.name)}">${HEART}</button></div>`;
+  };
+  $('#main').innerHTML = `<h1>Favorites</h1>${list.length ? `
+    <p class="lead">${list.length} ${list.length === 1 ? 'part' : 'parts'}, about ${min} ${min === 1 ? 'minute' : 'minutes'} to read again. Reviewing them doesn't change your place in the lessons.</p>
+    <p class="favstart"><a class="key main" href="#${favHash(list[0])}">${list.length === 1 ? 'Review it' : 'Review them all'}</a></p>
+    ${lessons.map(s => `<h2 class="blockname">${esc(stepName(s))}</h2><div class="rows">${list.filter(f => f.s === s).map(row).join('')}</div>`).join('')}` : `
+    <p class="lead">Nothing here yet. Open a lesson and tap the heart next to a part's title. It then waits here, so you can read it again whenever you want.</p>
+    <p class="favstart"><a class="key main" href="#">Go to the lessons</a></p>`}`;
+  $$('[data-fav]').forEach(b => { b.onclick = () => { const f = list[b.dataset.fav]; setFav(f.s, f.i, false); favoritesPage(); }; });
+}
+
 // ---------- the other two sections ----------
 const chip = (href, name, ok) => `<a class="need ${ok ? 'ok' : ''}" href="#${href}">${ok ? '✓' : '○'} ${esc(name)}</a>`;
 /** For the coding patterns and the AI agent lessons: finish these lessons before this one. */
@@ -59,6 +84,7 @@ function pathPage() {
       <div class="goal"><div class="goalbar"><i style="width:${done / PATH.length * 100}%"></i><u style="left:${gate / PATH.length * 100}%"></u></div>
         <p>${done} of ${PATH.length} done. ${before ? `<b>${before} more until you start applying.</b>` : '<b>📮 You know enough. Apply every week now.</b>'}</p></div>
     </div>
+    <a class="row favlink" href="#favorites"><i>${HEART}</i><span>Favorites</span><em>${favorites().length ? `${favorites().length} to review` : 'None yet'}</em></a>
     ${shaky.length ? `<p class="again">🔁 <b>Say it again without looking:</b> ${shaky.slice(0, 3).map(s => `<a href="#${partHash(s, 0)}">${esc(s.title)}</a>`).join(', ')}</p>` : ''}
     ${PHASES.map(([title, about], p) => `<h2 class="blockname">${esc(title)}</h2><p class="about">${esc(about)}</p><div class="rows">${PATH.filter(s => s.phase === p).map(row).join('')}</div>${p === 0 ? '<p class="apply">📮 <b>Now start applying.</b> Don\'t wait until you feel ready. Parts 2 and 3 go on while you wait for replies.</p>' : ''}`).join('')}
     <div class="notes">
@@ -77,24 +103,39 @@ function pathPage() {
 }
 
 // ---------- one part of a lesson ----------
-function readPage(s, i) {
-  const part = s.parts[i], end = i === s.parts.length - 1, after = PATH[PATH.indexOf(s) + 1];
-  store.last = s.key;
-  (store.at ||= {})[s.key] = i;
-  save();
-  const back = i ? partHash(s, i - 1) : '', ahead = end ? (after ? partHash(after, 0) : '') : partHash(s, i + 1);
+/** With review on, it goes through your favorites instead of the lesson, and leaves your place and your ticks alone. */
+function readPage(s, i, review) {
+  const part = s.parts[i], end = !review && i === s.parts.length - 1, after = PATH[PATH.indexOf(s) + 1];
+  if (!review) {
+    store.last = s.key;
+    (store.at ||= {})[s.key] = i;
+    save();
+  }
+  let back = i ? partHash(s, i - 1) : '', ahead = end ? (after ? partHash(after, 0) : '') : partHash(s, i + 1);
+  let count = [i + 1, s.parts.length], backName = i ? 'Back' : 'Lessons';
+  let nextLabel = end ? (after ? `Next lesson (${after.n})` : 'Finished') : 'Next', nextName = end ? (after ? after.title : 'Back to the start') : s.parts[i + 1]?.name;
+  if (review) {
+    const list = favorites(), at = list.findIndex(f => f.s === s && f.i === i), prev = list[at - 1], next = list[at + 1];
+    back = prev ? favHash(prev) : 'favorites';
+    ahead = next ? favHash(next) : 'favorites';
+    count = [at + 1, list.length];
+    backName = prev ? 'Back' : 'Favorites';
+    nextLabel = next ? 'Next favorite' : 'That was the last one';
+    nextName = next ? next.s.parts[next.i].name : 'Back to favorites';
+  }
   $('#main').innerHTML = `
-    <div class="readtop"><a href="#">‹ All lessons</a><span>Lesson ${s.n} of ${PATH.length}</span></div>
+    <div class="readtop">${review ? `<a href="#favorites">‹ Favorites</a><a href="#${partHash(s, i)}">Open in lesson ${s.n}</a>` : `<a href="#">‹ All lessons</a><span>Lesson ${s.n} of ${PATH.length}</span>`}</div>
     <h1 class="readtitle">${esc(s.title)}</h1>
     <div class="read">
-      <details class="toc"><summary>Part ${i + 1} of ${s.parts.length} <span>see all parts</span></summary><ol>${s.parts.map((p, j) => `<li><a href="#${partHash(s, j)}"${j === i ? ' aria-current="page"' : ''}><span>${p.icon} ${esc(p.name)}</span><small>${p.min} min</small></a></li>`).join('')}</ol></details>
-      <article class="doc guide"><h2 class="parthead">${part.icon} ${esc(part.name)}</h2>${part.html}
+      ${review ? '' : `<details class="toc"><summary>Part ${i + 1} of ${s.parts.length} <span>see all parts</span></summary><ol>${s.parts.map((p, j) => `<li><a href="#${partHash(s, j)}"${j === i ? ' aria-current="page"' : ''}><span>${p.icon} ${esc(p.name)}</span><small>${p.min} min</small></a></li>`).join('')}</ol></details>`}
+      <article class="doc guide"><div class="partrow"><h2 class="parthead">${part.icon} ${esc(part.name)}</h2><button class="fav" aria-pressed="${isFav(s, i)}" aria-label="Favorite">${HEART}</button></div>${part.html}
         ${end ? `<div class="lessonend"><label class="check"><input type="checkbox"${store.star?.[s.key] ? ' checked' : ''}><b>I can explain this without looking ★</b></label><p>Not yet? That's fine. Go on, and the start page will remind you to come back.</p></div>` : ''}</article>
     </div>
-    <nav class="readbar" aria-label="Move through the lesson"><div class="readline"><i style="width:${(i + 1) / s.parts.length * 100}%"></i></div>
-      <div><a class="key" href="#${back}" aria-label="${i ? 'Back' : 'All lessons'}">‹<span>${i ? ' Back' : ' Lessons'}</span></a><span>${i + 1} / ${s.parts.length}</span>
-      <a class="key main" data-next href="#${ahead}"><small>${end ? (after ? `Next lesson (${after.n})` : 'Finished') : 'Next'}</small>${esc(end ? (after ? after.title : 'Back to the start') : s.parts[i + 1].name)}</a></div></nav>`;
-  if (matchMedia('(min-width: 1121px)').matches) $('.toc').open = true;
+    <nav class="readbar" aria-label="Move through the lesson"><div class="readline"><i style="width:${count[0] / count[1] * 100}%"></i></div>
+      <div><a class="key" href="#${back}" aria-label="${backName}">‹<span> ${backName}</span></a><span>${count.join(' / ')}</span>
+      <a class="key main" data-next href="#${ahead}"><small>${nextLabel}</small>${esc(nextName)}</a></div></nav>`;
+  if (!review && matchMedia('(min-width: 1121px)').matches) $('.toc').open = true;
+  $('.partrow .fav').onclick = e => { const on = !isFav(s, i); e.currentTarget.setAttribute('aria-pressed', on); setFav(s, i, on); };
   $('[data-next]').onclick = () => {
     if (!end) return;
     store.at[s.key] = 0;
