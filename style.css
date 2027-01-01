@@ -318,32 +318,91 @@ details { margin-top: 6px; } summary { cursor: pointer; color: var(--link); font
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
 
-/* ---------- scenario pages ---------- */
-.doc { max-width: 78ch; overflow-wrap: anywhere; } .doc > * + * { margin-top: 14px; } .doc h2 { margin-top: 38px; } .doc h3 { font-size: 17px; margin-top: 26px; }
-.doc p, .doc ul, .doc ol { margin-bottom: 0; } .doc > p:first-child { margin-top: 18px; } .doc ul, .doc ol { padding-left: 22px; } .doc li + li { margin-top: 7px; }
-.doc blockquote { margin: 18px 0 0; padding: 14px 18px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); font-size: 17px; }
-.doc blockquote p { margin: 0; } .doc pre { margin: 14px 0 0; } .doc details { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
-.doc details > * + * { margin-top: 10px; } .doc details + details { margin-top: 8px; } .doc .tablebox { overflow-x: auto; }
-.lead + .notes { margin-top: 30px; }
-
 /* ---------- start page ---------- */
-.nowcard { margin-top: 22px; } .nowbody { padding: 16px 24px 24px; } .nowbody h2 { font-size: 25px; } .nowbody p { margin: 8px 0 18px; color: var(--on-board-2); } .nowbody .vlabel { margin: 0 0 6px; }
-.waiting { margin: 0; padding: 12px 24px 16px; font-size: 14.5px; color: var(--on-board-2); border-top: 1px solid #ffffff1f; } .waiting a { color: var(--now); }
-.place { margin: 0; background: var(--board-2); } .place button { border: 0; padding: 6px 12px; border-radius: 7px; background: none; color: var(--on-board-2); font: 500 14.5px/1.4 inherit; font-family: inherit; }
-.place button[aria-pressed=true] { background: var(--tile); color: var(--tile-ink); }
-.blockname { margin: 34px 0 10px; } .rows { display: grid; gap: 6px; margin-top: 16px; max-width: 900px; } .blockname + .rows { margin-top: 0; }
-.row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px 10px 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); color: var(--ink); text-decoration: none; }
+.nowcard { margin-top: 22px; max-width: 900px; } .nowbody { padding: 20px 24px 22px; } .nowbody h2 { font-size: 25px; } .nowbody p { margin: 8px 0 18px; color: var(--on-board-2); } .nowbody .vlabel { margin: 0 0 6px; }
+.goal { padding: 14px 24px 18px; background: var(--board-2); } .goal p { margin-top: 10px; font-size: 15px; color: var(--on-board-2); } .goal b { color: var(--on-board); font-weight: 500; }
+.goalbar { position: relative; height: 8px; border-radius: 4px; background: #ffffff24; } .goalbar i { display: block; height: 100%; border-radius: 4px; background: var(--done); } .goalbar u { position: absolute; top: -4px; width: 3px; height: 16px; border-radius: 2px; background: var(--now); }
+.again { max-width: 900px; margin-top: 16px; } .about { color: var(--muted); max-width: 62ch; margin-bottom: 12px; }
+.blockname { margin: 36px 0 4px; } .rows { display: grid; gap: 6px; max-width: 900px; }
+.row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 52px; padding: 8px 14px 8px 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); color: var(--ink); text-decoration: none; }
 .row:hover { border-color: var(--link); } .row i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--page); font: 600 14px/1 var(--mono); }
-.row em { font-style: normal; font-size: 14px; color: var(--muted); text-align: right; } .row small { color: var(--muted); font-size: 13.5px; }
+.row em { font-style: normal; font-size: 14px; color: var(--muted); text-align: right; white-space: nowrap; }
 .row.done i { background: var(--done); color: var(--tile-ink); } .row.done span { color: var(--muted); } .row.done em { color: var(--ok-text); }
-.row.now { border-color: var(--now-edge); box-shadow: 0 0 0 1px var(--now-edge); } .row.now i { background: var(--now); color: var(--tile-ink); } .row.now em { color: var(--ink); font-weight: 600; }
-.row.wait span { color: var(--muted); } .apply { max-width: 900px; margin: 14px 0 0; padding: 14px 16px; border-radius: 11px; background: var(--panel); border: 1px dashed var(--line); }
-.ready { max-width: 78ch; margin: 18px 0; padding: 12px 16px; border-radius: 11px; background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--done-edge); } .ready.no { border-left-color: var(--now-edge); } .ready p { margin: 0; }
-.needs { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; } .ready .needs { margin-top: 9px; } .needs.lesson { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+.row.now { border-color: var(--now-edge); box-shadow: 0 0 0 1px var(--now-edge); } .row.now i { background: var(--now); color: var(--tile-ink); }
+.apply { max-width: 900px; margin: 14px 0 0; padding: 14px 16px; border-radius: 11px; background: var(--panel); border: 1px dashed var(--now-edge); }
+.needs { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; } .needs.lesson { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
 .need { padding: 3px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--page); color: var(--ink); text-decoration: none; font-size: 14.5px; } .need.ok { color: var(--ok-text); border-color: var(--done-edge); }
-.donewhen { max-width: 78ch; margin-top: 26px; padding: 12px 16px; border-radius: 11px; background: var(--panel); border: 1px solid var(--line); } .stepend { max-width: 78ch; margin-top: 18px; } .stepend .check { border: 0; }
-.quiz { max-width: 900px; padding: 6px 24px 22px; } .qq { padding-top: 18px; } .qq p { margin: 0; } .qq .reason { margin-top: 12px; color: var(--on-board-2); } .qq .key { text-align: left; } .after { max-width: 900px; }
 .sidenote { max-width: 900px; margin: 0 0 20px; padding: 10px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 15px; }
 .pathnav a { white-space: normal !important; line-height: 1.3; } .mark { color: var(--ok-text); margin-left: auto; padding-left: 8px; } .upto { height: 42px; max-width: 100%; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 0 10px; font: inherit; }
-@media (max-width: 560px) { .row { grid-template-columns: 34px minmax(0, 1fr); } .row em { grid-column: 2; text-align: left; margin-top: -4px; } .pathhead { padding: 16px 16px 0; } .nowbody { padding: 14px 16px 20px; } .quiz { padding: 4px 16px 18px; } }
-.doc table { overflow-wrap: break-word; } .tracks a { white-space: nowrap; flex: auto; padding: 5px 4px; font-size: 14px; }
+.tracks a { white-space: nowrap; flex: auto; padding: 5px 4px; font-size: 14px; }
+
+/* ---------- a lesson of the path ---------- */
+.readtop { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--muted); } .readtop a { text-decoration: none; font-weight: 500; }
+.readtitle { margin-top: 10px; max-width: 24ch; }
+.read { display: grid; grid-template-columns: minmax(0, 74ch) minmax(220px, 300px); gap: 20px 56px; align-items: start; margin-top: 18px; }
+.toc { grid-column: 2; grid-row: 1; position: sticky; top: 24px; } .toc summary { font-weight: 500; color: var(--ink); } .toc summary span { color: var(--link); font-weight: 400; margin-left: 6px; } .toc[open] summary span { display: none; }
+.toc ol { list-style: none; margin: 8px 0 0; padding: 0; } .toc a { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 15px; line-height: 1.35; } .toc a:hover { background: var(--panel); }
+.toc a[aria-current] { background: var(--board); color: var(--on-board); } .toc small { flex: none; color: var(--muted); } .toc a[aria-current] small { color: var(--on-board-2); }
+.guide { grid-column: 1; grid-row: 1; font-size: 17px; line-height: 1.62; overflow-wrap: break-word; min-width: 0; }
+.guide > * + * { margin-top: 16px; } .guide .parthead { font-size: 23px; } .guide h3 { font-size: 19px; margin-top: 34px; } .guide h3 + * { margin-top: 10px; }
+.guide ul, .guide ol:not(.flowlist, .codenotes) { margin-bottom: 0; padding-left: 24px; } .guide li + li { margin-top: 8px; }
+.guide p code, .guide li code, .guide td code { background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 0 4px; }
+.guide blockquote { margin-left: 0; margin-right: 0; padding: 14px 18px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); } .guide blockquote p + p { margin-top: 6px; }
+.guide .term { font-size: 13.5px; } .guide .term.keep { white-space: pre; overflow-x: auto; overflow-wrap: normal; }
+.outlabel { font-size: 14px; color: var(--muted); } .outlabel + .term { margin-top: 6px; }
+
+/* tables: on a phone every row of a wide table becomes a card */
+.guide td:first-child { width: 34%; } .guide .cards td:first-child { width: auto; } .guide td { font-size: 16px; line-height: 1.5; }
+
+/* boxes below each other */
+.flowlist { list-style: none; margin-bottom: 0; padding: 0; } .flowlist li { position: relative; padding: 12px 16px 13px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); --dot: var(--play-edge); }
+.flowlist li + li { margin-top: 26px; } .flowlist li + li::before { content: ""; position: absolute; left: 30px; top: -23px; height: 13px; border-left: 2px solid var(--muted); } .flowlist li + li::after { content: ""; position: absolute; left: 25.5px; top: -13px; border: 5.5px solid transparent; border-top: 7px solid var(--muted); border-bottom: 0; }
+.flowlist b { display: flex; gap: 10px; align-items: baseline; font-weight: 600; } .flowlist b::before { content: ""; flex: none; width: 11px; height: 11px; border-radius: 3px; background: var(--dot); } .flowlist p { margin-top: 3px; padding-left: 21px; }
+.flowlist .ok { --dot: var(--done-edge); } .flowlist .bad { --dot: var(--bad-edge); background: color-mix(in srgb, var(--bad) 11%, var(--panel)); } .flowlist .note, .flowlist .now { --dot: var(--now-edge); }
+
+/* two sides taking turns */
+.talkbox { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 18px; border-radius: 16px; background: var(--board); color: var(--on-board); }
+.talkbox .who { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 2px; } .talkbox .who b { font-size: 14px; font-weight: 500; color: var(--on-board-2); } .talkbox .who b + b { text-align: right; }
+.talkbox p { max-width: 84%; padding: 8px 13px 9px; border-radius: 12px; font-size: 16px; line-height: 1.45; color: var(--tile-ink); background: var(--tile); } .talkbox .me { align-self: flex-start; border-bottom-left-radius: 3px; } .talkbox .them { align-self: flex-end; border-bottom-right-radius: 3px; background: var(--play); }
+.talkbox .ok { background: var(--done); } .talkbox .bad { background: var(--bad); } .talkbox .note { background: var(--now); }
+
+/* many small squares */
+.squares { padding: 16px; border-radius: 14px; background: var(--board); color: var(--on-board); } .squares div { display: flex; flex-wrap: wrap; gap: 6px; } .squares i { width: 20px; height: 20px; border-radius: 5px; background: var(--tile); } .squares i.ok { background: var(--done); } .squares i.bad { background: var(--bad); }
+.squares p { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; font-size: 15px; } .squares .ok b { color: var(--done); } .squares .bad b { color: var(--bad); }
+
+/* bars to compare */
+.barlist { padding: 14px 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); } .barlist > p { font-size: 14px; color: var(--muted); } .barlist div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; margin-top: 11px; font-size: 15px; line-height: 1.35; } .barlist b { grid-column: 2; grid-row: 1; font: 600 14px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+.barlist i { grid-column: 1 / -1; height: 13px; border-radius: 4px; background: var(--play-edge); } .barlist .ok i { background: var(--done-edge); } .barlist .bad i { background: var(--bad-edge); } .barlist .now i, .barlist .note i { background: var(--now-edge); }
+
+/* weak answer, good answer */
+.answers { display: grid; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); } .answers > div { padding: 12px 16px 13px; } .answers > div + div { border-top: 1px solid var(--line); } .answers b { font-size: 14px; font-weight: 600; } .answers p { margin-top: 2px; }
+.answers .weak > b { color: var(--bad-text); } .answers .good > b { color: var(--ok-text); } .answers .good { background: color-mix(in srgb, var(--done) 13%, var(--panel)); } .answers .why { color: var(--muted); font-size: 16px; }
+.guide details:not(.toc) { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); } .guide details > summary { padding: 13px 16px; font-size: 16px; } .guide details > :not(summary) { margin: 12px 16px; } .guide details + details { margin-top: 10px; }
+.askbox summary b { font-weight: 500; color: var(--ink); } .askbox summary span { display: block; margin: 2px 0 0 1.1em; font-size: 14px; } .askbox[open] summary span { display: none; } .guide .askbox > .answers { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0 0 11px 11px; }
+
+.guide .quick details + details { margin-top: 6px; } .guide .quick summary { color: var(--ink); font-weight: 500; } .guide .quick a { white-space: nowrap; font-size: 15px; }
+
+/* code: every line wraps with its own indent, so a phone never has to scroll sideways */
+.pycode { padding: 14px 8px 14px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); font: 400 14px/1.6 var(--mono); }
+.cl { padding-left: calc((var(--in) + 2) * 1ch); text-indent: -2ch; overflow-wrap: anywhere; min-height: 1.6em; } .cl code { font-size: inherit; } .cl sup, .codenotes li::before { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--now); color: var(--tile-ink); font: 600 11.5px/1 var(--mono); text-indent: 0; }
+.cl sup { margin-left: 8px; vertical-align: 2px; } .codenotes { list-style: none; counter-reset: n; padding: 0; margin-bottom: 0; } .guide .pycode + .codenotes { margin-top: 12px; } .codenotes li { counter-increment: n; position: relative; padding-left: 30px; font-size: 16px; } .codenotes li::before { content: counter(n); position: absolute; left: 0; top: 4px; }
+
+.quiz { padding: 4px 20px 22px; } .qq { padding-top: 20px; } .qq p { margin: 0; } .qq .opts { flex-direction: column; align-items: stretch; } .qq .key { text-align: left; } .qq .reason { margin-top: 12px; color: var(--on-board-2); } .qq .reason b { color: var(--on-board); }
+.notebox { display: block; } .notebox span { display: block; font-weight: 500; margin-bottom: 6px; } .notebox textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; resize: none; }
+.lessonend { margin-top: 30px !important; } .lessonend .check { border: 0; padding: 0; } .lessonend p { margin-top: 4px; color: var(--muted); font-size: 16px; }
+
+/* Back and Next stay at the bottom, where a thumb can reach them */
+.readbar { position: sticky; bottom: 0; z-index: 3; margin: 34px 0 -80px; max-width: 74ch; background: var(--page); padding-bottom: env(safe-area-inset-bottom); } .readline { height: 3px; background: var(--line); } .readline i { display: block; height: 100%; background: var(--now-edge); }
+.readbar > div:last-child { display: flex; align-items: center; gap: 14px; padding: 10px 0 16px; } .readbar div > span { color: var(--muted); font: 500 14px/1 var(--mono); white-space: nowrap; } .readbar .key { flex: none; border: 1px solid var(--line); border-bottom: 0; } .readbar .key.main { flex: 1; min-width: 0; border: 0; text-align: right; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 8px 16px; } .readbar .key span { font: inherit; } .readbar small { display: block; font-size: 13px; font-weight: 400; }
+
+@media (max-width: 1120px) {
+  .read { grid-template-columns: minmax(0, 74ch); } .toc { position: static; grid-column: 1; grid-row: 1; padding: 10px 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); } .toc a:hover { background: var(--page); } .guide { grid-row: 2; }
+}
+@media (max-width: 860px) { .reading #side { display: none; } .reading #main { padding-top: 14px; } .readtitle { margin-top: 8px; } .readbar { margin-left: -16px; margin-right: -16px; } .readbar > div:last-child { padding: 10px 16px 14px; } }
+@media (max-width: 560px) {
+  .nowbody { padding: 16px 16px 20px; } .goal { padding: 14px 16px 16px; } .quiz { padding: 2px 16px 20px; } .row { gap: 10px; padding-right: 12px; } .row em { font-size: 13.5px; }
+  .guide .cards table, .guide .cards tbody, .guide .cards tr, .guide .cards td { display: block; width: auto; } .guide .cards thead { display: none; } .guide .cards tr { padding: 11px 14px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); } .guide .cards tr + tr { margin-top: 8px; } .guide .cards td { padding: 0; border: 0; } .guide .cards td + td { margin-top: 5px; }
+  .guide .cards td:first-child { font-weight: 600; } .guide .cards td + td::before { content: attr(data-l); display: block; font-size: 13.5px; line-height: 1.3; color: var(--muted); } .guide .cards td:empty, .guide .cards td[data-l=""]::before { display: none; }
+  .readbar .key:not(.main) span { display: none; } .readbar .key:not(.main) { min-width: 48px; text-align: center; font-size: 20px; line-height: 1.5; } .readbar > div:last-child { gap: 12px; }
+  .pycode { font-size: 13px; } .guide .term { font-size: 12.5px; } .squares i { width: 18px; height: 18px; }
+}

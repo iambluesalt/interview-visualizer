@@ -33,10 +33,10 @@ function agentGroups(a, pieces) {
 }
 
 // ---------- lesson page ----------
-/** Problems from the scenarios that this lesson helps to solve. */
+/** Lessons of the main path that show how this breaks. */
 const lessonScenarios = a => {
-  const list = SCENARIOS.filter(s => s.lesson === a.id);
-  return list.length ? `<p class="lead">🚨 <b>What if it breaks?</b> Practise it: ${list.map(s => `<a href="#scenarios/${s.id}">${esc(s.title)}</a>`).join(' · ')}</p>` : '';
+  const list = (BREAKS_IN[a.id] || []).map(stepByKey);
+  return list.length ? `<p class="lead">🚨 <b>What if it breaks?</b> Practise it: ${list.map(s => `<a href="#${partHash(s, 0)}">${esc(s.title)}</a>`).join(' · ')}</p>` : '';
 };
 const linkList = links => `<ul class="links">${links.map(([title, url, kind, why]) => `<li><a href="${url}" target="_blank" rel="noopener">${esc(title)}</a> <span class="tagword ${kind}">${kind === 'must' ? 'read this' : 'if you want more'}</span><br>${md(why)}</li>`).join('')}</ul>`;
 const defs = pairs => `<dl>${pairs.map(([k, v]) => `<dt>${md(k)}</dt><dd>${md(v)}</dd>`).join('')}</dl>`;
